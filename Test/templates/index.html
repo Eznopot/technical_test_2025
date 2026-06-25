@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="fr" class="h-full bg-slate-950 text-slate-100">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Utilisateurs - Epseed</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS (via CDN pour le test technique) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <!-- HTMX (via CDN) -->
+    <script src="https://unpkg.com/htmx.org@1.9.10" integrity="sha384-D1Kt99CQMDuVetoL1lrYwg5t+9QdHe7NLX/SoJYkXDFfX38iR1G8Qp5LKYGg5vp5" crossorigin="anonymous"></script>
+    <style>
+        body {
+            background-image: 
+                radial-gradient(at 0% 0%, hsla(253,16%,7%,1) 0, transparent 50%), 
+                radial-gradient(at 50% 0%, hsla(225,39%,30%,0.2) 0, transparent 50%), 
+                radial-gradient(at 100% 0%, hsla(263,45%,20%,0.15) 0, transparent 50%);
+        }
+    </style>
+</head>
+<body class="h-full flex flex-col justify-between antialiased">
+    <div class="px-6 py-12 md:py-20 max-w-5xl mx-auto w-full flex-grow">
+        <!-- Header -->
+        <header class="mb-12 text-center md:text-left flex flex-col md:flex-row md:items-center justify-between gap-6 border-b border-slate-800/60 pb-8">
+            <div>
+                <h1 class="text-3xl font-bold tracking-tight bg-gradient-to-r from-violet-400 via-indigo-200 to-cyan-300 bg-clip-text text-transparent">
+                    Dashboard Utilisateurs
+                </h1>
+                <p class="mt-2 text-sm text-slate-400">
+                    Test technique - Gestion CRUD avec persistance en base de données et mises à jour dynamiques via HTMX.
+                </p>
+            </div>
+            <div class="flex items-center gap-4 justify-center md:justify-end">
+                <div class="flex items-center gap-2">
+                    <span class="relative flex h-2.5 w-2.5">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                    </span>
+                    <span class="text-xs font-semibold text-slate-300 uppercase tracking-wider">Connecté</span>
+                </div>
+                <a href="/logout" class="text-xs font-semibold text-rose-400 hover:text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 px-3 py-1.5 rounded-lg transition duration-200">
+                    Se déconnecter
+                </a>
+            </div>
+        </header>
+
+        <main class="space-y-12">
+            <!-- Section Utilisateurs -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Formulaire d'ajout (Card de gauche) -->
+                <section class="lg:col-span-1">
+                    <div class="bg-slate-900/40 backdrop-blur-xl border border-slate-800/80 rounded-2xl p-6 shadow-2xl shadow-indigo-950/20">
+                        <h2 class="text-lg font-bold text-white mb-5 flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewbox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-indigo-400">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7.5v3m0 0v3m0-3h3m-3 0h-3m-9-4.5h10.5a2.25 2.25 0 0 1 2.25 2.25v10.5a2.25 2.25 0 0 1-2.25 2.263H4.5A2.25 2.25 0 0 1 2.25 15.75V7.25A2.25 2.25 0 0 1 4.5 5.25Z" />
+                            </svg>
+                            Nouvel Utilisateur
+                        </h2>
+                        
+                        <!-- Formulaire à connecter à l'API via HTMX -->
+                        <form 
+                            hx-put="/user/create/" 
+                            hx-target="#user-list-body" 
+                            hx-swap="beforeend"
+                            hx-on::after-request="this.reset()"
+                            class="space-y-4"
+                        >
+                            <div>
+                                <label for="firstname" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Prénom</label>
+                                <input type="text" id="firstname" name="firstname" required
+                                    class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3.5 py-2 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition duration-200"
+                                    placeholder="ex. Jane">
+                            </div>
+                            <div>
+                                <label for="lastname" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Nom de famille</label>
+                                <input type="text" id="lastname" name="lastname" required
+                                    class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3.5 py-2 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition duration-200"
+                                    placeholder="ex. Doe">
+                            </div>
+                            <div>
+                                <label for="email" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Adresse email</label>
+                                <input type="email" id="email" name="email" required
+                                    class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3.5 py-2 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition duration-200"
+                                    placeholder="ex. jane.doe@epseed.com">
+                            </div>
+                            <div>
+                                <label for="password" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Mot de passe</label>
+                                <input type="password" id="password" name="password" required
+                                    class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3.5 py-2 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition duration-200"
+                                    placeholder="••••••••">
+                            </div>
+                            <button type="submit"
+                                class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-medium rounded-lg py-2.5 text-sm transition duration-200 shadow-lg shadow-indigo-600/10 hover:shadow-indigo-600/20 active:translate-y-px">
+                                Ajouter l'utilisateur
+                            </button>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- Liste des utilisateurs (Card de droite) -->
+                <section class="lg:col-span-2">
+                    <div class="bg-slate-900/40 backdrop-blur-xl border border-slate-800/80 rounded-2xl shadow-2xl overflow-hidden">
+                        <div class="p-6 border-b border-slate-800/80 flex items-center justify-between">
+                            <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewbox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-indigo-400">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.109A2.25 2.25 0 0 1 12.75 21.5h-1.5a2.25 2.25 0 0 1-2.25-2.263V19.13m4.75-.003a2.25 2.25 0 0 0 2.25-2.263V16.3a2.25 2.25 0 0 0-2.25-2.263h-1.5a2.25 2.25 0 0 0-2.25 2.263v.77c0 .878-.346 1.71-.963 2.327l-.109.11m-6.868-6.177a4.125 4.125 0 0 0-7.533 2.493 9.337 9.337 0 0 0 4.121.952 9.38 9.38 0 0 0 2.625-.372m-2.625-.372A9.37 9.37 0 0 0 9 14.502m0 0v-.109A2.25 2.25 0 0 1 11.25 12h1.5a2.25 2.25 0 0 1 2.25 2.263v.77c0 .878.346 1.71.963 2.327l.109.11M9 14.502a9.317 9.317 0 0 0-1.786-3.07M12 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm7.75-2a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0ZM4.75 10a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Z" />
+                                </svg>
+                                Liste des utilisateurs
+                            </h2>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full border-collapse text-left text-sm text-slate-300">
+                                <thead class="bg-slate-900/60 text-xs font-semibold uppercase tracking-wider text-slate-400 border-b border-slate-800">
+                                    <tr>
+                                        <th scope="col" class="px-6 py-4">ID</th>
+                                        <th scope="col" class="px-6 py-4">Utilisateur</th>
+                                        <th scope="col" class="px-6 py-4">Email</th>
+                                        <th scope="col" class="px-6 py-4 text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="user-list-body" class="divide-y divide-slate-800/50">
+                                    {{ range .Users }}
+                                        {{ template "user_row.html" . }}
+                                    {{ else }}
+                                        <tr id="no-users-placeholder" class="hover:bg-slate-900/20 transition duration-150">
+                                            <td colspan="4" class="px-6 py-10 text-center text-slate-500 italic">
+                                                Aucun utilisateur enregistré. Créez-en un à l'aide du formulaire.
+                                            </td>
+                                        </tr>
+                                    {{ end }}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Section Groupes -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Formulaire Nouveau Groupe -->
+                <section class="lg:col-span-1">
+                    <div class="bg-slate-900/40 backdrop-blur-xl border border-slate-800/80 rounded-2xl p-6 shadow-2xl shadow-indigo-950/20">
+                        <h2 class="text-lg font-bold text-white mb-5 flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewbox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-violet-400">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.97 5.97 0 0 0-.75-2.906m-.75 2.906a5.986 5.986 0 0 1-5.062-2.784m0 0a5.96 5.96 0 0 0-.75-2.906m-.75 2.906a5.986 5.986 0 0 1-5.062-2.784m0 0A9.09 9.09 0 0 0 6 18.72m0 0a8.967 8.967 0 0 1-3.741-.479 3 3 0 0 1 4.682-2.72m.94 3.198.002.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c2.17 0 4.207-.576 5.963-1.584A6.062 6.062 0 0 1 18 18.72ZM12 12a3.75 3.75 0 1 0 0-7.5 3.75 3.75 0 0 0 0 7.5Zm0 0a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Zm0 0a3.75 3.75 0 1 1 7.5 0 3.75 3.75 0 0 1-7.5 0Z" />
+                            </svg>
+                            Nouveau Groupe
+                        </h2>
+                        
+                        <!-- Formulaire à connecter à l'API -->
+                        <form 
+                            hx-put="/group/create/" 
+                            hx-target="#group-list" 
+                            hx-swap="beforeend"
+                            hx-on::after-request="this.reset()"
+                            class="space-y-4"
+                        >
+                            <div>
+                                <label for="group_name" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Nom du groupe</label>
+                                <input type="text" id="group_name" name="name" required
+                                    class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3.5 py-2 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500 transition duration-200"
+                                    placeholder="ex. Développeurs">
+                            </div>
+                            <button type="submit"
+                                class="w-full bg-violet-600 hover:bg-violet-500 text-white font-medium rounded-lg py-2.5 text-sm transition duration-200 shadow-lg shadow-violet-600/10 hover:shadow-violet-600/20 active:translate-y-px">
+                                Créer le groupe
+                            </button>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- Liste des Groupes -->
+                <section class="lg:col-span-2">
+                    <div class="bg-slate-900/40 backdrop-blur-xl border border-slate-800/80 rounded-2xl shadow-2xl p-6">
+                        <h2 class="text-lg font-bold text-white mb-5 flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewbox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-violet-400">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.97 5.97 0 0 0-.75-2.906m-.75 2.906a5.986 5.986 0 0 1-5.062-2.784m0 0a5.96 5.96 0 0 0-.75-2.906m-.75 2.906a5.986 5.986 0 0 1-5.062-2.784m0 0A9.09 9.09 0 0 0 6 18.72m0 0a8.967 8.967 0 0 1-3.741-.479 3 3 0 0 1 4.682-2.72m.94 3.198.002.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c2.17 0 4.207-.576 5.963-1.584A6.062 6.062 0 0 1 18 18.72ZM12 12a3.75 3.75 0 1 0 0-7.5 3.75 3.75 0 0 0 0 7.5Zm0 0a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Zm0 0a3.75 3.75 0 1 1 7.5 0 3.75 3.75 0 0 1-7.5 0Z" />
+                            </svg>
+                            Groupes existants
+                        </h2>
+                        <ul id="group-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            {{ range .Groups }}
+                                <li class="bg-slate-950 border border-slate-800 rounded-xl p-4 flex justify-between items-center">
+                                    <div>
+                                        <span class="text-sm font-semibold text-white">{{ .Name }}</span>
+                                        <span class="text-xs text-slate-500 block">ID: #{{ .ID }}</span>
+                                    </div>
+                                </li>
+                            {{ else }}
+                                <p class="text-slate-500 text-sm italic col-span-2">Aucun groupe enregistré.</p>
+                            {{ end }}
+                        </ul>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="w-full border-t border-slate-900 py-6 text-center text-xs text-slate-600 bg-slate-950/60 backdrop-blur-md">
+        <p>© 2026 Epseed - Tous droits réservés. Construit avec Go, Gin, Gorm & HTMX.</p>
+    </footer>
+</body>
+</html>
